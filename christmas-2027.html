@@ -5,22 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Christmas 2027 Countdown</title>
 <meta name="description" content="How long until Christmas 2027? Live countdown to Dec 25, 2027.">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <main>
 <section id="view" data-target="2027-12-25T00:00:00" data-day>
+<div class="head">
 <h1>Christmas 2027</h1>
-<div id="clock">
-<div><b id="d"></b><span>days</span></div>
-<div><b id="h"></b><span>hours</span></div>
-<div><b id="m"></b><span>minutes</span></div>
-<div><b id="s"></b><span>seconds</span></div>
-</div>
 <p id="when"></p>
 <p>December 25 is a Saturday in 2027.</p>
+</div>
+<div class="box">
+<p id="spoken" class="sr"></p>
+<div id="clock" aria-hidden="true"></div>
+</div>
+<div class="actions">
+<div class="buttons">
 <button id="copy">Copy link</button>
+<button id="embed">Copy embed code</button>
+<a class="button alt" href="/">Make another</a>
+</div>
 <p id="msg" role="status"></p>
+<textarea id="code" readonly aria-label="Embed code" rows="6" hidden></textarea>
+</div>
 </section>
 </main>
 <footer>
