@@ -252,6 +252,15 @@ async function copy(text) {
 }
 $('copy').onclick = async () => {
   openPanel();
+  $('msg').textContent = '';
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: document.title, url: location.href });
+      return track('countdown shared');
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  }
   const ok = await copy(location.href);
   $('msg').textContent = ok ? 'Link copied.' : 'Copy the link from the address bar.';
   track('link copied', { copied: ok });
