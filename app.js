@@ -242,6 +242,11 @@ $('copy').onclick = async () => {
   track('link copied', { copied: ok });
 };
 $('embed').onclick = async () => {
+  if (!$('code').hidden) {
+    $('code').hidden = true;
+    $('msg').textContent = '';
+    return;
+  }
   const id = 'cd' + Math.random().toString(36).slice(2, 8);
   const config = JSON.stringify({ ...current, ...COLORS[color], label: undefined }).replace(/</g, '\\u003c');
   const box = $('code');
