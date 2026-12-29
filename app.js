@@ -142,7 +142,7 @@ function render() {
   if (fixed) return start(view.querySelector('h1').textContent, fixed, 'day' in view.dataset);
   const end = new Date(p.get('t') ? Number(p.get('t')) : NaN);
   const ok = !isNaN(end);
-  form.hidden = ok;
+  $('home').hidden = ok;
   view.hidden = !ok;
   document.title = 'Countdown Generator';
   if (!ok) return document.body.removeAttribute('style');
@@ -219,6 +219,29 @@ $('stream').onclick = async () => {
   track('stream link copied', { copied: ok });
 };
 if (form) {
+  const cards = [...document.querySelectorAll('.card')];
+  const drawCards = () => {
+    for (const card of cards) {
+      const end = new Date(card.dataset.target).getTime();
+      // A card stays up through the day of its event.
+      card.parentNode.hidden = Date.now() > end + 86400000;
+      if (card.parentNode.hidden || $('home').hidden) continue;
+      const mini = card.lastChild;
+      cdParts(end, Date.now()).units.forEach((u, i) => {
+        const el = mini.children[i] || mini.appendChild(document.createElement('div'));
+        const key = u.text + u.label;
+        if (el.dataset.key === key) return;
+        el.dataset.key = key;
+        el.style.setProperty('--n', u.text.length);
+        el.innerHTML = `<div>${[...u.text].map(ch => `<b>${ch}</b>`).join('')}</div><span>${u.label}</span>`;
+      });
+    }
+  };
+  addEventListener('hashchange', drawCards);
+  (function beat() {
+    drawCards();
+    setTimeout(beat, 1000 - Date.now() % 1000 + 5);
+  })();
   let editColor;
   form.onsubmit = e => {
     e.preventDefault();
