@@ -151,6 +151,12 @@ function render() {
   scrollTo(0, 0);
 }
 $('colors').innerHTML = '<legend>Color</legend>' + Object.entries(COLORS).map(([id, c]) => `<label title="${c.label}" style="background:${c.bg}"><input type="radio" name="color" value="${id}" aria-label="${c.label}"></label>`).join('');
+$('customize').onclick = () => {
+  const open = $('colors').hidden;
+  $('colors').hidden = !open;
+  $('customize').setAttribute('aria-expanded', open);
+  if (open) track('customize opened');
+};
 $('colors').onchange = e => {
   paint(e.target.value);
   const p = new URLSearchParams(location.hash.slice(1));

@@ -26,15 +26,16 @@
 <div id="clock" aria-hidden="true"></div>
 </div>
 <div class="actions">
-<fieldset id="colors"></fieldset>
 <div class="buttons">
 <button id="copy">Copy link</button>
 <button id="embed">Copy embed code</button>
+<button id="customize" class="alt" aria-expanded="false" aria-controls="colors">Customize</button>
 <button id="full" class="alt">Full screen</button>
 <button id="stream" class="alt">Copy stream link</button>
 <button id="edit" class="alt">Edit</button>
 <button id="again" class="alt">Make another</button>
 </div>
+<fieldset id="colors" hidden></fieldset>
 <p id="msg" role="status"></p>
 <textarea id="code" readonly aria-label="Embed code" rows="6" hidden></textarea>
 </div>
