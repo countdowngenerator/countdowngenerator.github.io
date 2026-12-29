@@ -136,7 +136,7 @@ function show() {
 function render() {
   clearTimeout(timer);
   $('msg').textContent = '';
-  $('code').hidden = true;
+  openPanel();
   const p = new URLSearchParams(location.hash.slice(1));
   paint(p.get('c'));
   if (fixed) return start(view.querySelector('h1').textContent, fixed, 'day' in view.dataset);
@@ -151,19 +151,35 @@ function render() {
   scrollTo(0, 0);
 }
 $('colors').innerHTML = '<legend>Color</legend>' + Object.entries(COLORS).map(([id, c]) => `<label title="${c.label}" style="background:${c.bg}"><input type="radio" name="color" value="${id}" aria-label="${c.label}"></label>`).join('');
-$('customize').onclick = () => {
-  const open = $('colors').hidden;
-  $('colors').hidden = !open;
-  $('customize').setAttribute('aria-expanded', open);
-  if (open) track('customize opened');
-};
+// Each button opens its own panel. Only one is open at a time.
+const PANELS = { embed: 'code', customize: 'colors', 'more-options': 'menu' };
+function openPanel(button) {
+  for (const [b, panel] of Object.entries(PANELS)) {
+    $(panel).hidden = b !== button;
+    $(b).setAttribute('aria-expanded', b === button);
+  }
+}
+function toggle(button) {
+  const open = $(PANELS[button]).hidden;
+  openPanel(open && button);
+  $('msg').textContent = '';
+  return open;
+}
+$('customize').onclick = () => { if (toggle('customize')) track('customize opened'); };
+$('more-options').onclick = () => { if (toggle('more-options')) track('more options opened'); };
+$('menu').addEventListener('click', () => openPanel());
+addEventListener('click', e => { if (!$('menu').hidden && !e.target.closest('.more')) openPanel(); });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || $('menu').hidden) return;
+  openPanel();
+  $('more-options').focus();
+});
 $('colors').onchange = e => {
   paint(e.target.value);
   const p = new URLSearchParams(location.hash.slice(1));
   p.set('c', color);
   history.replaceState(null, '', '#' + p);
   $('msg').textContent = '';
-  $('code').hidden = true;
   track('color changed');
 };
 addEventListener('hashchange', show);
@@ -197,7 +213,6 @@ addEventListener('pointermove', () => {
   idle = setTimeout(() => document.body.classList.remove('moving'), 2500);
 });
 $('stream').onclick = async () => {
-  $('code').hidden = true;
   const link = location.origin + setStream(true);
   const ok = await copy(link);
   $('msg').textContent = ok ? 'Stream link copied. Add it as a 1920 × 1080 browser source in OBS.' : 'Copying is blocked here. Use this link: ' + link;
@@ -236,22 +251,17 @@ async function copy(text) {
   }
 }
 $('copy').onclick = async () => {
-  $('code').hidden = true;
+  openPanel();
   const ok = await copy(location.href);
   $('msg').textContent = ok ? 'Link copied.' : 'Copy the link from the address bar.';
   track('link copied', { copied: ok });
 };
 $('embed').onclick = async () => {
-  if (!$('code').hidden) {
-    $('code').hidden = true;
-    $('msg').textContent = '';
-    return;
-  }
+  if (!toggle('embed')) return;
   const id = 'cd' + Math.random().toString(36).slice(2, 8);
   const config = JSON.stringify({ ...current, ...COLORS[color], label: undefined }).replace(/</g, '\\u003c');
   const box = $('code');
   box.value = `<div id="${id}">${BACKLINK}</div>\n<script>\n(function () {\n${cdParts}\n${cdEmbed}\ncdEmbed(document.getElementById("${id}"), ${config});\n})();\n</script>`;
-  box.hidden = false;
   const ok = await copy(box.value);
   $('msg').textContent = ok ? 'Embed code copied. Paste it into any web page.' : 'Copying is blocked here. Select the code below and copy it.';
   if (!ok) box.select();

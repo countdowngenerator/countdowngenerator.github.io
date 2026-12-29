@@ -27,13 +27,18 @@
 </div>
 <div class="actions">
 <div class="buttons">
-<button id="copy">Copy link</button>
-<button id="embed">Copy embed code</button>
-<button id="customize" class="alt" aria-expanded="false" aria-controls="colors">Customize</button>
-<button id="full" class="alt">Full screen</button>
-<button id="stream" class="alt">Copy stream link</button>
-<button id="edit" class="alt">Edit</button>
-<button id="again" class="alt">Make another</button>
+<button id="copy" class="icon" title="Share: copy link" aria-label="Share: copy link"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<button id="embed" class="icon" title="Embed: copy code" aria-label="Embed: copy code" aria-expanded="false" aria-controls="code"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg></button>
+<button id="customize" class="icon" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="colors"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg></button>
+<div class="more">
+<button id="more-options" class="icon" title="More options" aria-label="More options" aria-expanded="false" aria-controls="menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button>
+<div id="menu" hidden>
+<button id="full">Full screen</button>
+<button id="stream">Copy stream link</button>
+<button id="edit">Edit</button>
+<button id="again">Make another</button>
+</div>
+</div>
 </div>
 <fieldset id="colors" hidden></fieldset>
 <p id="msg" role="status"></p>

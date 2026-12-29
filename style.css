@@ -42,7 +42,13 @@ body:has(#view:not([hidden])) :focus-visible { outline-color: var(--fg); outline
 @keyframes hold { from, 99% { opacity: 1; } }
 .actions { display: flex; flex-direction: column; gap: 16px; }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
-.buttons button, .button { display: inline-flex; align-items: center; height: 56px; margin: 0; padding: 0 24px; border: 2px solid var(--accent); border-radius: 12px; font-size: 17px; font-weight: 650; text-decoration: none; }
+.buttons .icon { display: grid; place-items: center; width: 52px; height: 52px; margin: 0; padding: 0; color: var(--fg); background: transparent; border: 2px solid var(--fg); border-radius: 12px; }
+.buttons .icon:hover, .buttons .icon[aria-expanded=true] { color: var(--bg); background: var(--fg); }
+.more { position: relative; }
+#menu { position: absolute; right: 0; bottom: calc(100% + 10px); z-index: 1; width: 210px; padding: 6px; background: var(--fg); border-radius: 12px; }
+#menu > * { display: block; width: 100%; margin: 0; padding: 11px 14px; color: var(--bg); background: transparent; border: 0; border-radius: 8px; font-size: 16px; font-weight: 600; line-height: 1.4; text-align: left; text-decoration: none; }
+#menu > :hover { background: color-mix(in srgb, var(--bg) 18%, transparent); }
+#menu > :focus-visible { outline-color: var(--bg); outline-offset: -3px; }
 #colors { display: flex; gap: 14px; margin: 0; padding: 0; border: 0; }
 #colors legend { padding: 0; margin-bottom: 10px; font-size: 15px; font-weight: 600; }
 #colors label { position: relative; width: 36px; height: 36px; margin: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px #7d828b; cursor: pointer; }
