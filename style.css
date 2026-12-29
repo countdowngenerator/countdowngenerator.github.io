@@ -55,4 +55,20 @@ body:has(#view:not([hidden])) :focus-visible { outline-color: var(--fg); outline
 @container (max-width: 820px) { .unit:first-child { flex: 1 0 100%; max-width: none; } }
 @media (max-width: 900px) { #view { padding: 28px 20px; } body:has(#view:not([hidden])) footer { padding: 28px 20px; } }
 @media (prefers-reduced-motion: reduce) { .digit svg { animation: none !important; } }
+
+/* Full screen and streaming */
+#logo, #exit { display: none; }
+.stream { overflow: hidden; }
+.stream:not(.moving) { cursor: none; }
+.stream footer, .stream .actions, .stream #when + p { display: none; }
+.stream #view { height: 100vh; min-height: 0; padding: min(5vw, 7vh); gap: 3vh; }
+.stream .head { font-size: max(14px, min(1.7vw, 3vh)); }
+.stream .head h1 { font-size: min(8vw, 15vh); margin-bottom: .15em; }
+.stream .box { width: 100%; max-width: 185vh; }
+.stream .unit, .stream .digit { max-width: none; }
+.stream .unit > span { font-size: max(14px, min(2vw, 3.6vh)); }
+.stream #logo { display: flex; align-items: center; gap: .5em; font-size: max(16px, min(2.2vw, 4vh)); font-weight: 700; letter-spacing: -.01em; line-height: 1; }
+#logo svg { width: 1.5em; height: 1.5em; }
+.stream.moving #exit, .stream #exit:focus-visible { display: block; position: fixed; right: min(5vw, 7vh); bottom: min(5vw, 7vh); margin: 0; }
+@media (orientation: portrait) { .stream .unit:first-child { flex: 1 0 100%; } .stream .digit { max-width: 24vh; } .stream .head h1 { font-size: 11vw; } .stream .unit > span { font-size: 3.4vw; } .stream .head { font-size: max(14px, 2.8vw); } .stream #logo { font-size: max(16px, 4vw); } }
 [hidden] { display: none !important; }

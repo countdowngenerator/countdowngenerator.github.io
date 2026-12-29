@@ -11,8 +11,15 @@ const COLORS = {
 };
 // Sends nothing off the live site, where analytics.js does not start PostHog.
 function track(event, extra) {
-  const about = current && !view.hidden ? { name: current.name, target: current.target, source: fixed ? 'event page' : 'custom', color, days_left: Math.ceil((new Date(current.target) - Date.now()) / 86400000) } : {};
+  const about = current && !view.hidden ? { name: current.name, target: current.target, source: fixed ? 'event page' : 'custom', color, stream: isStream(), days_left: Math.ceil((new Date(current.target) - Date.now()) / 86400000) } : {};
   window.posthog?.capture?.(event, { ...about, ...extra });
+}
+// #stream=1 fills the screen with only the title, clock and logo, for OBS and other streaming apps.
+const isStream = () => new URLSearchParams(location.hash.slice(1)).get('stream') === '1';
+function setStream(on) {
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (on) p.set('stream', '1'); else p.delete('stream');
+  return location.pathname + location.search + (p.size ? '#' + p : '');
 }
 let timer;
 let current;
@@ -53,7 +60,8 @@ function cdEmbed(box, o) {
   tick();
 }
 
-const BACKLINK = '<a href="https://countdowngenerator.github.io/" target="_blank" rel="noopener" title="Countdown Generator" aria-label="Countdown Generator"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="9" height="16" rx="2"/><rect x="13" y="4" width="9" height="16" rx="2"/><path d="M2 12h9M13 12h9"/></svg></a>';
+const LOGO = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="9" height="16" rx="2"/><rect x="13" y="4" width="9" height="16" rx="2"/><path d="M2 12h9M13 12h9"/></svg>';
+const BACKLINK = `<a href="https://countdowngenerator.github.io/" target="_blank" rel="noopener" title="Countdown Generator" aria-label="Countdown Generator">${LOGO}</a>`;
 const card = (cls, ch) => `<svg class="${cls}" viewBox="0 0 50 70"><rect width="50" height="70" rx="6"/><text x="25" y="56" text-anchor="middle">${ch}</text></svg>`;
 function setDigit(el, ch) {
   const old = el.dataset.ch;
@@ -101,7 +109,31 @@ function start(name, target, day) {
   if (viewed !== name + target) track('countdown viewed');
   viewed = name + target;
 }
+// Shrinks the title until the whole stream layout fits the screen.
+function fit() {
+  const h1 = view.querySelector('h1');
+  h1.style.fontSize = '';
+  if (!document.body.classList.contains('stream')) return;
+  let size = parseFloat(getComputedStyle(h1).fontSize);
+  while (size > 16 && (view.scrollHeight > innerHeight || h1.offsetHeight > innerHeight * .3)) h1.style.fontSize = (size *= .94) + 'px';
+}
+let lock;
+async function layout() {
+  const on = isStream() && !view.hidden;
+  document.body.classList.toggle('stream', on);
+  fit();
+  // A stream can run for days: no recording of it, and no sleeping screen.
+  if (on) window.posthog?.stopSessionRecording?.();
+  try {
+    if (on && !lock) lock = await navigator.wakeLock?.request('screen');
+    if (!on && lock) { lock.release(); lock = null; }
+  } catch {}
+}
 function show() {
+  render();
+  layout();
+}
+function render() {
   clearTimeout(timer);
   $('msg').textContent = '';
   $('code').hidden = true;
@@ -129,6 +161,42 @@ $('colors').onchange = e => {
   track('color changed');
 };
 addEventListener('hashchange', show);
+addEventListener('resize', fit);
+document.fonts.ready.then(fit);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (lock?.released) lock = null;
+  layout();
+});
+$('logo').innerHTML = LOGO + '<span>Countdown Generator</span>';
+function leaveStream() {
+  if (!isStream()) return;
+  history.replaceState(null, '', setStream(false));
+  if (document.fullscreenElement) document.exitFullscreen();
+  layout();
+}
+$('full').onclick = async () => {
+  history.replaceState(null, '', setStream(true));
+  layout();
+  track('full screen opened');
+  try { await document.documentElement.requestFullscreen(); } catch {}
+};
+$('exit').onclick = leaveStream;
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) leaveStream(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') leaveStream(); });
+let idle;
+addEventListener('pointermove', () => {
+  document.body.classList.add('moving');
+  clearTimeout(idle);
+  idle = setTimeout(() => document.body.classList.remove('moving'), 2500);
+});
+$('stream').onclick = async () => {
+  $('code').hidden = true;
+  const link = location.origin + setStream(true);
+  const ok = await copy(link);
+  $('msg').textContent = ok ? 'Stream link copied. Add it as a 1920 × 1080 browser source in OBS.' : 'Copying is blocked here. Use this link: ' + link;
+  track('stream link copied', { copied: ok });
+};
 if (form) {
   let editColor;
   form.onsubmit = e => {
