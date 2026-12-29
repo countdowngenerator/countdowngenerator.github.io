@@ -9,8 +9,14 @@ const COLORS = {
   cobalt: { label: 'Cobalt', bg: '#1f3bff', fg: '#ffffff', tile: '#ffffff', tfg: '#1730db' },
   white: { label: 'White', bg: '#ffffff', fg: '#111214', tile: '#111214', tfg: '#ffffff' }
 };
+// Sends nothing off the live site, where analytics.js does not start PostHog.
+function track(event, extra) {
+  const about = current && !view.hidden ? { name: current.name, target: current.target, source: fixed ? 'event page' : 'custom', color, days_left: Math.ceil((new Date(current.target) - Date.now()) / 86400000) } : {};
+  window.posthog?.capture?.(event, { ...about, ...extra });
+}
 let timer;
 let current;
+let viewed;
 let color = 'yellow';
 
 // cdParts and cdEmbed are also copied, as source, into the embed code. Keep them self-contained.
@@ -92,6 +98,8 @@ function start(name, target, day) {
     timer = setTimeout(tick, 1000 - Date.now() % 1000 + 5);
   }
   tick();
+  if (viewed !== name + target) track('countdown viewed');
+  viewed = name + target;
 }
 function show() {
   clearTimeout(timer);
@@ -118,6 +126,7 @@ $('colors').onchange = e => {
   history.replaceState(null, '', '#' + p);
   $('msg').textContent = '';
   $('code').hidden = true;
+  track('color changed');
 };
 addEventListener('hashchange', show);
 if (form) {
@@ -126,16 +135,19 @@ if (form) {
     e.preventDefault();
     const p = new URLSearchParams({ n: $('name').value.trim(), t: new Date($('date').value).getTime() });
     if (editColor) p.set('c', editColor);
+    track('countdown created', { name: p.get('n'), target: new Date(Number(p.get('t'))).toISOString(), edited: Boolean(editColor) });
     location.hash = p;
   };
   $('edit').onclick = () => {
     editColor = color;
+    track('edit clicked');
     const d = new Date(current.target);
     $('name').value = current.name;
     $('date').value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     location.hash = '';
   };
   $('again').onclick = () => {
+    track('make another clicked');
     form.reset();
     editColor = undefined;
     location.hash = '';
@@ -151,7 +163,9 @@ async function copy(text) {
 }
 $('copy').onclick = async () => {
   $('code').hidden = true;
-  $('msg').textContent = await copy(location.href) ? 'Link copied.' : 'Copy the link from the address bar.';
+  const ok = await copy(location.href);
+  $('msg').textContent = ok ? 'Link copied.' : 'Copy the link from the address bar.';
+  track('link copied', { copied: ok });
 };
 $('embed').onclick = async () => {
   const id = 'cd' + Math.random().toString(36).slice(2, 8);
@@ -162,5 +176,6 @@ $('embed').onclick = async () => {
   const ok = await copy(box.value);
   $('msg').textContent = ok ? 'Embed code copied. Paste it into any web page.' : 'Copying is blocked here. Select the code below and copy it.';
   if (!ok) box.select();
+  track('embed code copied', { copied: ok });
 };
 show();
