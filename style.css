@@ -16,14 +16,16 @@ footer li { display: flex; justify-content: space-between; gap: 12px; padding: 5
 footer li span { white-space: nowrap; }
 footer a[aria-current] { color: inherit; font-weight: 700; text-decoration: none; }
 /* Finished countdown */
-body:has(#view:not([hidden])) { color-scheme: light; --bg: #f9d423; --fg: #17150a; --accent: #17150a; --on: #f9d423; --line: #17150a; display: block; padding: 0; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; }
+body:has(#view:not([hidden])) { color-scheme: light; --bg: #f9d423; --fg: #17150a; --accent: #17150a; --on: #f9d423; --line: #17150a; --tile: #17150a; --tfg: #f9d423; display: block; padding: 0; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; }
 body:has(#view:not([hidden])) main { max-width: none; padding: 0; }
 body:has(#view:not([hidden])) footer { max-width: none; padding: 32px 56px 56px; }
 #view { min-height: 100vh; padding: 56px; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
-body:has(#view:not([hidden])) :focus-visible { outline-color: #1f3bff; outline-offset: 3px; }
+body:has(#view:not([hidden])) :focus-visible { outline-color: var(--fg); outline-offset: 3px; }
 #view p { margin: 0; }
-.head { display: flex; flex-direction: column; gap: 14px; font-size: clamp(18px, 1.8vw, 24px); line-height: 1.4; font-weight: 550; }
-.head h1 { margin: 0; font-size: clamp(40px, 7.4vw, 112px); line-height: .98; font-weight: 750; font-stretch: 108%; letter-spacing: -.035em; text-wrap: balance; }
+.head p { display: inline; }
+.head p + p::before { content: '· '; }
+.head { font-size: 15px; line-height: 1.5; font-weight: 450; }
+.head h1 { margin: 0 0 12px; font-size: clamp(40px, 7.4vw, 112px); line-height: .98; font-weight: 750; font-stretch: 108%; letter-spacing: -.035em; text-wrap: balance; }
 .box { container-type: inline-size; }
 #clock { display: flex; flex-wrap: wrap; gap: 28px 3.2cqw; }
 .unit { flex: var(--n) 1 0; min-width: 0; max-width: calc(var(--n) * 236px); display: flex; flex-direction: column; gap: 16px; }
@@ -31,8 +33,8 @@ body:has(#view:not([hidden])) :focus-visible { outline-color: #1f3bff; outline-o
 .digits { display: flex; gap: 5%; }
 .digit { position: relative; flex: 1 1 0; min-width: 0; max-width: 220px; aspect-ratio: 5 / 7; perspective: 600px; }
 .digit svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.digit rect { fill: var(--fg); }
-.digit text { fill: var(--bg); font-size: 60px; font-weight: 700; font-stretch: 75%; }
+.digit rect { fill: var(--tile); }
+.digit text { fill: var(--tfg); font-size: 60px; font-weight: 700; font-stretch: 75%; }
 .digit i { position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: var(--bg); }
 .digit .bottom { clip-path: inset(50% 0 0 0); opacity: 0; animation: hold .28s linear; }
 .digit .top { clip-path: inset(0 0 50% 0); transform: rotateX(-90deg); animation: fold .28s ease-in; }
@@ -41,6 +43,12 @@ body:has(#view:not([hidden])) :focus-visible { outline-color: #1f3bff; outline-o
 .actions { display: flex; flex-direction: column; gap: 16px; }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 .buttons button, .button { display: inline-flex; align-items: center; height: 56px; margin: 0; padding: 0 24px; border: 2px solid var(--accent); border-radius: 12px; font-size: 17px; font-weight: 650; text-decoration: none; }
+#colors { display: flex; gap: 14px; margin: 0; padding: 0; border: 0; }
+#colors legend { padding: 0; margin-bottom: 10px; font-size: 15px; font-weight: 600; }
+#colors label { position: relative; width: 36px; height: 36px; margin: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px #7d828b; cursor: pointer; }
+#colors label:has(:checked) { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--fg); }
+#colors label:has(:focus-visible) { outline: 3px solid var(--fg); outline-offset: 7px; }
+#colors input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 #msg { min-height: 24px; font-size: 16px; font-weight: 550; }
 #code { width: 100%; padding: 16px; border: 0; border-radius: 12px; background: #fff; color: #111214; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
